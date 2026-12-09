@@ -1,12 +1,26 @@
+# Python packages of Babofet_T2w, LongiSeg and surface_processing, with exact versions.
+# Install in this order (README, "How to install ?"):
+#   1. torch==2.11.0 from the PyTorch index of your machine (CPU on Niolon, CUDA on the Mesocentre),
+#      so that the torch line below is already satisfied and pip does not download another build;
+#   2. pip install -r requirements.txt -r surface_processing/requirements.txt
+#   3. pip install --no-deps -e LongiSeg   (all its dependencies are listed here)
 acvl_utils==0.2.5
 adan_pytorch==0.1.0
-ants==0.0.7
+# ANTsPy ("import ants"), used by extraction_module/02_hemi_split.py. The PyPI package named "ants"
+# is an unrelated project. antspyx >= 0.6.1 requires scipy < 1.16, hence 0.5.3 (tested with numpy 2.4.4).
+antspyx==0.5.3
 batchgenerators==0.25.1
+batchgeneratorsv2==0.3.9
 blosc2==4.1.2
 connected_components_3d==3.26.1
-difference_weighting==0.1.0
+dicom2nifti==2.6.2
+# Not on PyPI: version 0.1.0 from git (commit f4c9ec9, 2025-04-01). LongiSeg asks for the head of this
+# repository (0.2.0 and later since 2026-09), hence --no-deps when installing LongiSeg.
+difference-weighting @ git+https://github.com/MIC-DKFZ/Longitudinal-Difference-Weighting.git@f4c9ec93fe5a86387dfd6a830d631a967795ec7f
 dynamic_network_architectures==0.3.1
 einops==0.8.2
+graphviz==0.21
+imagecodecs==2026.11.11
 matplotlib==3.10.8
 monai==1.5.2
 nibabel==5.4.2
@@ -19,9 +33,10 @@ scipy==1.17.1
 seaborn==0.13.2
 setuptools==80.10.2
 simpleitk==2.5.3
-scikit-image
+scikit-image==0.26.0
 threadpoolctl==3.6.0
 tifffile==2026.3.3
 torch==2.11.0
 tqdm==4.67.3
 trimesh==4.12.1
+yacs==0.1.8

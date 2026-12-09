@@ -13,24 +13,25 @@ To set up the environment for this project, you can follow the steps below. This
 git clone --recurse-submodules git@github.com:MecaLab/Babofet_T2w.git # or https://github.com/MecaLab/Babofet_T2w.git
 cd Babofet_T2w
 git submodule update --init  # needed only if you cloned without --recurse-submodules (LongiSeg/ and surface_processing/ are empty)
-conda create -n longiseg python=3.12
+conda create -n longiseg python=3.12  # if an env named longiseg already exists, conda offers to delete it: answer n to keep it
 conda activate longiseg
+which python  # must be .../envs/longiseg/bin/python; if not (e.g. the python of a module), run "module purge" and activate again
+export PYTHONNOUSERSITE=1  # ignore the packages installed with "pip install --user"
 
-# 2. Install PyTorch (https://pytorch.org/get-started/locally/)
+# 2. Install PyTorch 2.11.0 first, from the index that matches your machine (https://pytorch.org/get-started/locally/)
+python -m pip install --no-cache-dir torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu  # For Linux without GPU (Niolon)
+# or
+python -m pip install --no-cache-dir torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126  # For Linux with GPU (Mesocentre)
 
-pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cpu  # For Linux without GPU (Niolon)
-# or 
-pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu126  # For Linux with GPU (Mesocentre)
+# 3. Install the Python packages of the project, LongiSeg and surface_processing, with the exact versions of requirements.txt
+#    (torch is already there, so pip keeps the build installed in step 2)
+python -m pip install --no-cache-dir -r requirements.txt -r surface_processing/requirements.txt
 
-# 3. Install LongiSeg (submodule, cloned in step 1)
-cd LongiSeg
-pip install -e .
+# 4. Install LongiSeg (submodule, cloned in step 1) without its dependencies: step 3 installed them all,
+#    with difference-weighting 0.1.0 (LongiSeg alone would fetch the latest version)
+python -m pip install --no-cache-dir --no-deps -e LongiSeg
 
-# 4. Install Surface Processing (submodule, cloned in step 1)
-cd ../surface_processing
-pip install -r requirements.txt
-
-# 5. Set paths (Run these lines once to append to your .bashrc, make sur to replace the paths with the actual paths on your system)
+# 5. Set paths (Run these lines once to append to your .bashrc (check first with: grep LongiSeg ~/.bashrc), make sure to replace the paths with the actual paths on your system)
 echo 'export LongiSeg_raw="/envau/work/meca/data/babofet_DB/2024_new_stuff/LongiSeg_raw"' >> ~/.bashrc
 echo 'export LongiSeg_preprocessed="/envau/work/meca/data/babofet_DB/2024_new_stuff/LongiSeg_preprocessed"' >> ~/.bashrc
 echo 'export LongiSeg_results="/envau/work/meca/data/babofet_DB/2024_new_stuff/LongiSeg_trained_models"' >> ~/.bashrc
@@ -41,9 +42,10 @@ source ~/.bashrc # to activate the new paths
 conda activate longiseg # MANDATORY
 echo $LongiSeg_raw  # it will display the path you set 
 
-# 7. Install the required packages for this project
-cd .. # if you are still in the surface_processing directory, go back to the root of the project (Babofet_T2w)
-pip install -r requirements.txt --no-cache-dir  # Install the required Python packages for the project from sources
+# 7. Check the installation
+python -m pip check  # must print "No broken requirements found."
+python -c "import torch, ants, longiseg, difference_weighting, monai; print('torch', torch.__version__, '| GPU', torch.cuda.is_available())"
+LongiSeg_predict -h | head -3  # must not print "Could not find LongiSeg_raw environment variable"
 chmod u+x run_them_all.sh  # Make the main script executable
 ```
 
