@@ -9,9 +9,10 @@ Any doubt? ask DeepWiki : [https://deepwiki.com/MecaLab/Babofet_T2w](https://dee
 To set up the environment for this project, you can follow the steps below. This will ensure that you have all the necessary dependencies installed and that your paths are correctly configured.
 
 ```bash
-# 1. Clone the repository and create virtual env using conda
-git clone git@github.com:MecaLab/Babofet_T2w.git # or https://github.com/MecaLab/Babofet_T2w.git
+# 1. Clone the repository with its two submodules (LongiSeg and surface_processing, at the pinned versions), and create virtual env using conda
+git clone --recurse-submodules git@github.com:MecaLab/Babofet_T2w.git # or https://github.com/MecaLab/Babofet_T2w.git
 cd Babofet_T2w
+git submodule update --init  # needed only if you cloned without --recurse-submodules (LongiSeg/ and surface_processing/ are empty)
 conda create -n longiseg python=3.12
 conda activate longiseg
 
@@ -21,15 +22,12 @@ pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cpu 
 # or 
 pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu126  # For Linux with GPU (Mesocentre)
 
-# 3. Clone the LongiSeg repository and install it
-git clone https://github.com/MIC-DKFZ/LongiSeg.git
+# 3. Install LongiSeg (submodule, cloned in step 1)
 cd LongiSeg
 pip install -e .
 
-# 4. Clone the Surface Processing repository and install it
-cd ..
-git clone https://github.com/fetpype/surface_processing
-cd surface_processing
+# 4. Install Surface Processing (submodule, cloned in step 1)
+cd ../surface_processing
 pip install -r requirements.txt
 
 # 5. Set paths (Run these lines once to append to your .bashrc, make sur to replace the paths with the actual paths on your system)
@@ -48,6 +46,30 @@ cd .. # if you are still in the surface_processing directory, go back to the roo
 pip install -r requirements.txt --no-cache-dir  # Install the required Python packages for the project from sources
 chmod u+x run_them_all.sh  # Make the main script executable
 ```
+
+### Submodules
+
+`LongiSeg/` and `surface_processing/` are git submodules: this repository records the exact commit of each one, so every clone uses the same versions.
+
+| Folder | Upstream repository | Pinned commit |
+|---|---|---|
+| `LongiSeg/` | [MIC-DKFZ/LongiSeg](https://github.com/MIC-DKFZ/LongiSeg) | `eba7e53` |
+| `surface_processing/` | [fetpype/surface_processing](https://github.com/fetpype/surface_processing) | `cbf39c9` |
+
+`git submodule status` shows the commit checked out in each folder. A `+` in front of it means the folder is not at the pinned commit.
+
+After a `git pull` that changes a pinned commit, run `git submodule update --init` to move the folders to it.
+
+To use another version of a submodule, check it out in its folder and commit the new pointer, for example:
+
+```bash
+git -C LongiSeg fetch
+git -C LongiSeg checkout <commit>
+git add LongiSeg
+git commit -m "LongiSeg: pin <commit>"
+```
+
+Keep the table above up to date when you do.
 
 **Workflow:**
 

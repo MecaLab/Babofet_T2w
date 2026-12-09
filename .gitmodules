@@ -1,0 +1,6 @@
+[submodule "LongiSeg"]
+	path = LongiSeg
+	url = https://github.com/MIC-DKFZ/LongiSeg.git
+[submodule "surface_processing"]
+	path = surface_processing
+	url = https://github.com/fetpype/surface_processing.git
